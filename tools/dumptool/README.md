@@ -7,7 +7,7 @@ dumps through `xyz.openbmc_project.Dump.Manager`. It is installed when
 The tool can:
 
 - list and filter dump entries;
-- create BMC, hostboot, hardware, and SBE dumps;
+- create BMC, hostboot, hardware, SBE, and memory-buffer SBE dumps;
 - wait for dump collection to finish;
 - show general and dump-type-specific diagnostic properties;
 - delete individual dump entries;
@@ -63,12 +63,13 @@ runtime validation.
 
 Creation parameters are deliberately strict:
 
-| Type       | Required parameters             |
-| ---------- | ------------------------------- |
-| `bmc`      | None                            |
-| `hostboot` | `--error-id`                    |
-| `hardware` | `--error-id` and `--failing-id` |
-| `sbe`      | `--error-id` and `--failing-id` |
+| Type                | Required parameters             |
+| ------------------- | ------------------------------- |
+| `bmc`               | None                            |
+| `hostboot`          | `--error-id`                    |
+| `hardware`          | `--error-id` and `--failing-id` |
+| `sbe`               | `--error-id` and `--failing-id` |
+| `memory-buffer-sbe` | `--error-id` and `--failing-id` |
 
 `--error-id` is the real PEL/error-log ID associated with the failure. Do not
 use illustrative values such as `0xDEADBEEF` for a real diagnostic dump.
@@ -91,7 +92,28 @@ dumptool create --type hardware \
 dumptool create --type sbe \
     --error-id 0x1234ABCD \
     --failing-id 1
+
+dumptool create --type memory-buffer-sbe \
+    --error-id 0x1234ABCD \
+    --failing-id 0
 ```
+
+`memory-buffer-sbe` collects the SPPE dump of every functional Odyssey OCMB under
+the processor whose FAPI position is `--failing-id`. It is sent to the dump
+manager as `com.ibm.Dump.Create.DumpType.MemoryBufferSBE`, which is equivalent
+to:
+
+```bash
+busctl call xyz.openbmc_project.Dump.Manager /xyz/openbmc_project/dump/system \
+    xyz.openbmc_project.Dump.Create CreateDump a{sv} 3 \
+    com.ibm.Dump.Create.CreateParameters.DumpType s \
+        com.ibm.Dump.Create.DumpType.MemoryBufferSBE \
+    com.ibm.Dump.Create.CreateParameters.ErrorLogId t 0x1234ABCD \
+    com.ibm.Dump.Create.CreateParameters.FailingUnitId t 0
+```
+
+Collection takes about 6 minutes per OCMB, so use a larger `--timeout` with
+`--wait`.
 
 The command returns after the dump manager accepts the request. Add `--wait` to
 wait for `Completed`, `Failed`, or `Aborted`:

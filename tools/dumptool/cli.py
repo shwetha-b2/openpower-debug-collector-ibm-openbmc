@@ -232,7 +232,7 @@ def _create_requirements():
         if spec.requires_failing_unit_id:
             required.append("--failing-id")
         requirement = "no IDs" if not required else " and ".join(required)
-        lines.append(f"  {dump_type.value:<10} {requirement}")
+        lines.append(f"  {dump_type.value:<17} {requirement}")
     return "\n".join(lines)
 
 
@@ -337,7 +337,8 @@ for diagnostic correlation data.""",
   dumptool create --type bmc
   dumptool create --type hostboot --error-id 0x1234ABCD
   dumptool create --type hardware --error-id 0x1234ABCD --failing-id 1
-  dumptool create --type sbe --error-id 0x1234ABCD --failing-id 1""",
+  dumptool create --type sbe --error-id 0x1234ABCD --failing-id 1
+  dumptool create --type memory-buffer-sbe --error-id 0x1234ABCD --failing-id 0""",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     create_parser.add_argument(
@@ -352,7 +353,8 @@ for diagnostic correlation data.""",
         metavar="PEL_ID",
         help=(
             "Associated PEL/error-log ID in decimal or 0x-prefixed"
-            " hexadecimal notation. Required for hostboot, hardware, and sbe."
+            " hexadecimal notation. Required for hostboot, hardware, sbe, and"
+            " memory-buffer-sbe."
         ),
     )
     create_parser.add_argument(
@@ -361,7 +363,8 @@ for diagnostic correlation data.""",
         metavar="UNIT_ID",
         help=(
             "Failing unit's FAPI position in decimal or 0x-prefixed"
-            " hexadecimal notation. Required for hardware and sbe."
+            " hexadecimal notation. Required for hardware, sbe, and"
+            " memory-buffer-sbe."
         ),
     )
     create_parser.add_argument(

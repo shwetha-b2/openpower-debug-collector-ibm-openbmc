@@ -67,6 +67,11 @@ DUMP_CREATE_SPECS: Dict[DumpType, DumpCreateSpec] = {
         requires_error_log_id=True,
         requires_failing_unit_id=True,
     ),
+    DumpType.MEMORY_BUFFER_SBE: DumpCreateSpec(
+        dbus_type="MemoryBufferSBE",
+        requires_error_log_id=True,
+        requires_failing_unit_id=True,
+    ),
 }
 
 

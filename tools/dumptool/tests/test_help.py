@@ -11,8 +11,11 @@ class HelpTests(unittest.TestCase):
     def test_top_level_help_documents_creation_contract(self):
         help_text = cli.build_parser().format_help()
 
-        self.assertIn("hostboot   --error-id", help_text)
-        self.assertIn("hardware   --error-id and --failing-id", help_text)
+        self.assertIn("hostboot          --error-id", help_text)
+        self.assertIn("hardware          --error-id and --failing-id", help_text)
+        self.assertIn(
+            "memory-buffer-sbe --error-id and --failing-id", help_text
+        )
         self.assertIn("real PEL/error-log ID", help_text)
         self.assertIn("dumptool doctor", help_text)
 

@@ -16,6 +16,8 @@ class CreateParameterTests(unittest.TestCase):
             (DumpType.HOSTBOOT, 1, None),
             (DumpType.HARDWARE, 1, 2),
             (DumpType.SBE, 1, 2),
+            (DumpType.MEMORY_BUFFER_SBE, 1, 2),
+            (DumpType.MEMORY_BUFFER_SBE, 0xDEADBEEF, 0),
         )
         for request in valid_requests:
             with self.subTest(dump_type=request[0]):
@@ -28,6 +30,8 @@ class CreateParameterTests(unittest.TestCase):
             (DumpType.HARDWARE, None, 2),
             (DumpType.SBE, 1, None),
             (DumpType.SBE, None, 2),
+            (DumpType.MEMORY_BUFFER_SBE, 1, None),
+            (DumpType.MEMORY_BUFFER_SBE, None, 2),
         )
         for request in invalid_requests:
             with self.subTest(dump_type=request[0]):
@@ -77,6 +81,35 @@ class CreateCommandTests(unittest.TestCase):
         self.assertIn("42", command)
         self.assertIn("7", command)
         self.assertNotIn(str(0xDEADBEEF), command)
+
+    @patch("dumptool.clients.dbus_client.subprocess.run")
+    def test_memory_buffer_sbe_command(self, run):
+        run.side_effect = self._success
+
+        DBusClient().create_dump(DumpType.MEMORY_BUFFER_SBE, 0xDEADBEEF, 0)
+
+        self.assertEqual(
+            run.call_args.args[0],
+            [
+                "busctl",
+                "call",
+                "xyz.openbmc_project.Dump.Manager",
+                "/xyz/openbmc_project/dump/system",
+                "xyz.openbmc_project.Dump.Create",
+                "CreateDump",
+                "a{sv}",
+                "3",
+                "com.ibm.Dump.Create.CreateParameters.DumpType",
+                "s",
+                "com.ibm.Dump.Create.DumpType.MemoryBufferSBE",
+                "com.ibm.Dump.Create.CreateParameters.ErrorLogId",
+                "t",
+                str(0xDEADBEEF),
+                "com.ibm.Dump.Create.CreateParameters.FailingUnitId",
+                "t",
+                "0",
+            ],
+        )
 
     @patch("dumptool.clients.dbus_client.subprocess.run")
     def test_hostboot_uses_two_parameters(self, run):
