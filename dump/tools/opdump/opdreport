@@ -250,8 +250,17 @@ function package() {
             return "$INTERNAL_FAILURE"
         fi
     else
-        # Other SBE dump: use *Sbe* pattern
-        if ! tar -cvzf "$name" plat_dump/*Sbe* info.yaml; then
+        # Other SBE dump: processor SBE files match *Sbe*, Odyssey OCMB SPPE
+        # files (Ody.sppedump.*) match *Ody*. An unmatched glob must expand
+        # to nothing, otherwise tar is given the literal pattern and fails.
+        shopt -s nullglob
+        sbe_files=(plat_dump/*Sbe* plat_dump/*Ody*)
+        shopt -u nullglob
+        if [ "${#sbe_files[@]}" -eq 0 ]; then
+            echo "$($TIME_STAMP)" "No SBE dump files found in plat_dump"
+            return "$INTERNAL_FAILURE"
+        fi
+        if ! tar -cvzf "$name" "${sbe_files[@]}" info.yaml; then
             echo "$($TIME_STAMP)" "Could not create the compressed tar file"
             return "$INTERNAL_FAILURE"
         fi
